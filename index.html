@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Magical Birthday Invitation</title>
+
+  <!-- Google Fonts for Hogwarts Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Great+Vibes&family=UnifrakturMaguntia&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ==========================================
+       1. CORE RESET & VARIABLES
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --gold-light: #fef08a;
+      --gold-primary: #d97706;
+      --gold-rich: #b45309;
+      --parchment: #fef3c7;
+      --parchment-dark: #fde68a;
+      --deep-navy: #030712;
+      --font-title: 'Cinzel Decorative', 'Cinzel', serif;
+      --font-heading: 'Cinzel', serif;
+      --font-handwriting: 'Great Vibes', cursive;
+      --font-gothic: 'UnifrakturMaguntia', serif;
+    }
+
+    body,
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--deep-navy);
+      font-family: var(--font-heading);
+      color: var(--parchment);
+      cursor: default;
+    }
+
+    /* ==========================================
+       2. INTERACTIVE ATMOSPHERIC BACKGROUND
+       ========================================== */
+    #bg-canvas,
+    #particle-canvas,
+    #trail-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #bg-canvas {
+      z-index: 1;
+    }
+
+    #particle-canvas {
+      z-index: 3;
+    }
+
+    #trail-canvas {
+      z-index: 100;
+    }
+
+    .sky-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0f172a 50%, var(--deep-navy) 90%);
+      z-index: 0;
+    }
+
+    .moon {
+      position: fixed;
+      top: 10%;
+      right: 15%;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fef3c7 60%, #fde68a 100%);
+      box-shadow: 0 0 50px rgba(254, 243, 199, 0.6), 0 0 100px rgba(254, 243, 199, 0.2);
+      z-index: 1;
+      opacity: 0.85;
+    }
+
+    .aurora {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: linear-gradient(180deg, rgba(147, 51, 234, 0.08) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 100%);
+      filter: blur(35px);
+      z-index: 1;
+      animation: auroraWave 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraWave {
+      0% {
+        transform: translateY(-10px) scaleY(0.95);
+        opacity: 0.5;
+      }
+
+      100% {
+        transform: translateY(15px) scaleY(1.05);
+        opacity: 0.85;
+      }
+    }
+
+    .castle-silhouette {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 220px;
+      z-index: 2;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .lightning-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.12);
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.05s ease-out;
+    }
+
+    .rune-edge {
+      position: fixed;
+      color: rgba(217, 119, 6, 0.25);
+      font-family: var(--font-gothic);
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 4;
+      text-shadow: 0 0 10px rgba(217, 119, 6, 0.4);
+      animation: runePulse 4s ease-in-out infinite alternate;
+    }
+
+    .rune-tl {
+      top: 20px;
+      left: 20px;
+    }
+
+    .rune-tr {
+      top: 20px;
+      right: 20px;
+    }
+
+    .rune-bl {
+      bottom: 20px;
+      left: 20px;
+    }
+
+    .rune-br {
+      bottom: 20px;
+      right: 20px;
+    }
+
+    @keyframes runePulse {
+      0% {
+        opacity: 0.2;
+        transform: scale(0.98);
+      }
+
+      100% {
+        opacity: 0.6;
+        transform: scale(1.05);
+        filter: drop-shadow(0 0 8px var(--gold-primary));
+      }
+    }
+
+    /* ==========================================
+       3. INTERACTIVE FLOATING CANDLES
+       ========================================== */
+    .candles-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: auto;
+    }
+
+    .candle {
+      position: absolute;
+      width: 12px;
+      height: 42px;
+      background: linear-gradient(to right, #d1d5db, #ffffff, #9ca3af);
+      border-radius: 3px;
+      box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.4);
+      /* use CSS variable --s for per-candle scale so animation can combine transforms */
+      --s: 1;
+      transform: scale(var(--s));
+      animation: floatCandle 5s ease-in-out infinite alternate;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      overflow: visible;
+    }
+
+    .candle:hover {
+      transform: translateY(-10px) scale(calc(var(--s) * 1.3)) !important;
+    }
+
+    .candle::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 5px;
+      background-color: #1f2937;
+    }
+
+    .candle-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .candle-flame {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 15px;
+      background: radial-gradient(ellipse at bottom, #ffffff 0%, #fef08a 30%, #f97316 70%, transparent 100%);
+      border-radius: 50% 50% 35% 35%;
+      filter: drop-shadow(0 0 8px #f59e0b) drop-shadow(0 0 16px #f97316);
+      animation: flicker 0.15s infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% {
+        transform: translateX(-50%) scale(1) rotate(-1deg);
+        opacity: 0.9;
+      }
+
+      100% {
+        transform: translateX(-50%) scale(1.1) rotate(1deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes floatCandle {
+      0% {
+        transform: translate3d(-4px, 0px, 0) rotate(-2deg) scale(var(--s));
+      }
+
+      50% {
+        transform: translate3d(4px, -10px, 0) rotate(2deg) scale(var(--s));
+      }
+
+      100% {
+        transform: translate3d(-2px, -16px, 0) rotate(-1deg) scale(var(--s));
+      }
+    }
+
+    /* ==========================================
+       4. AUDIO CONTROL BUTTON
+       ========================================== */
+    .audio-control {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      z-index: 101;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--gold-primary);
+      border-radius: 50px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--parchment);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(217, 119, 6, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .audio-control:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .audio-icon {
+      font-size: 1.2rem;
+    }
+
+    .audio-text {
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================
+       5. MAIN SCENE STAGE & PIXEL DESK (1ST PERSON POV)
+       ========================================== */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .pixel-desk-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100vw;
+      height: 480px;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 -6px 40px rgba(0,0,0,0.97)) drop-shadow(0 0 70px rgba(251,191,36,0.18));
+    }
+
+    .pixel-desk-svg {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ==========================================
+       6. ENLARGED WHITE SNOWY OWL & WING ANIMATIONS
+       ========================================== */
+    .owl-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      pointer-events: auto;
+      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.85));
+    }
+
+    .pixel-owl {
+      position: relative;
+      width: 440px;
+      height: 490px;
+      image-rendering: pixelated;
+      transition: transform 0.5s ease;
+    }
+
+    /* Realistic Flight Bobbing & Dual Wings */
+    .owl-body-flying {
+      animation: bodyFlightBob 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes bodyFlightBob {
+      0% {
+        transform: translateY(0px);
+      }
+
+      100% {
+        transform: translateY(-12px);
+      }
+    }
+
+    .wing-left {
+      transform-origin: 11px 9px;
+      animation: wingFlapLeft 0.35s ease-in-out infinite alternate;
+    }
+
+    .wing-right {
+      transform-origin: 17px 9px;
+      animation: wingFlapRight 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes wingFlapLeft {
+      0% {
+        transform: rotate(0deg) scale(1, 1);
+      }
+
+      100% {
+        transform: rotate(42deg) scale(1.15, 0.85) translateY(-2px);
+      }
+    }
+
+    @keyframes wingFlapRight {
+      0% {
+        transform: rotate(0deg) scale(1, 1);
+      }
+
+      100% {
+        transform: rotate(-42deg) scale(1.15, 0.85) translateY(-2px);
+      }
+    }
+
+    /* When Landed: Wings Stop Flapping */
+    .owl-landed .wing-left,
+    .owl-landed .wing-right,
+    .owl-landed .owl-body-flying {
+      animation: none !important;
+    }
+
+    .pupil {
+      transition: transform 0.3s ease;
+    }
+
+    .owl-container.looking-down .pixel-owl {
+      transform: rotate(5deg) translateY(6px);
+    }
+
+    .owl-container.looking-down .pupil {
+      transform: translate(0px, 2px);
+    }
+    
+    /* Owl idle/head & eye animations (lifelike subtle movements) */
+    @keyframes owlHeadIdle {
+      0% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-2px) rotate(2deg); }
+      50% { transform: translateY(0px) rotate(-2deg); }
+      80% { transform: translateY(-1px) rotate(1deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    @keyframes pupilLook {
+      0% { transform: translate(0px, 0px); }
+      25% { transform: translate(2px, 0px); }
+      50% { transform: translate(-2px, 1px); }
+      75% { transform: translate(1px, -1px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    .owl-landed.idle .pixel-owl {
+      /* slower, more natural head movement */
+      animation: owlHeadIdle 12s ease-in-out infinite;
+      transform-origin: 50% 40%;
+    }
+
+    .owl-landed.idle .pupil {
+      /* much slower eye movement */
+      animation: pupilLook 7s ease-in-out infinite;
+    }
+
+    /* Blink effect triggered via JS class toggle */
+    .owl-landed.blink .pupil {
+      transform-origin: center;
+      transform: scaleY(0.12);
+      transition: transform 0.08s ease;
+    }
+
+    /* Interactive Carried Letter Envelope (16-bit pixel sprite) */
+    .carried-letter {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px; /* increased size */
+      height: 100px; /* increased size */
+      background: transparent;
+      z-index: 25;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      image-rendering: pixelated;
+      -ms-interpolation-mode: nearest-neighbor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .carried-letter:hover {
+      transform: translateX(-50%) scale(1.02);
+    }
+
+    /* Inline SVG envelope helper */
+    .envelope-pixel {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+      display: block;
+      background: transparent;
+    }
+
+    .click-prompt {
+      position: absolute;
+      bottom: -45px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(217, 119, 6, 0.9);
+      animation: promptPulse 1.5s infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes promptPulse {
+      0% {
+        opacity: 0.6;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-5px);
+      }
+    }
+
+    /* ==========================================
+       7. BIRTHDAY CARD POPUP MODAL WITH PIXEL CAKE
+       ========================================== */
+    .letter-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.2);
+      width: 90%;
+      max-width: 650px;
+      max-height: 88vh;
+      background: var(--parchment);
+      background-image: radial-gradient(#b45309 0.4px, transparent 0.4px), radial-gradient(#b45309 0.4px, var(--parchment) 0.4px);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      border-radius: 8px;
+      padding: 35px 40px;
+      box-shadow: 0 0 0 1000px rgba(3, 7, 18, 0.85), 0 25px 60px rgba(0, 0, 0, 0.95), inset 0 0 80px rgba(180, 83, 9, 0.3);
+      border: 2px solid var(--gold-primary);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      overflow-y: auto;
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .letter-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .letter-border {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      border: 1px solid rgba(180, 83, 9, 0.4);
+      pointer-events: none;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hogwarts-crest-icon {
+      font-family: var(--font-gothic);
+      font-size: 3rem;
+      color: var(--gold-rich);
+      margin-bottom: 5px;
+    }
+
+    .letter-title {
+      font-family: var(--font-title);
+      font-size: 1.9rem;
+      color: #451a03;
+      margin-bottom: 4px;
+    }
+
+    .letter-subtitle {
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      color: #92400e;
+      text-transform: uppercase;
+    }
+
+    /* Pixel Cake Display Box */
+    .cake-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 15px 0 20px 0;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .pixel-cake-svg {
+      width: 220px;
+      height: 200px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .letter-body {
+      font-family: var(--font-handwriting);
+      font-size: 1.7rem;
+      line-height: 1.5;
+      color: #291e07;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .letter-body p {
+      margin-bottom: 12px;
+    }
+
+    .letter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(180, 83, 9, 0.25);
+      padding-top: 16px;
+    }
+
+    .mischief-managed {
+      font-family: var(--font-title);
+      font-size: 0.95rem;
+      color: #78350f;
+    }
+
+    .close-btn {
+      background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
+      color: var(--parchment);
+      border: 1px solid var(--gold-light);
+      padding: 10px 22px;
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.5);
+    }
+
+    .letter-modal::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .letter-modal::-webkit-scrollbar-track {
+      background: rgba(180, 83, 9, 0.1);
+    }
+
+    .letter-modal::-webkit-scrollbar-thumb {
+      background: var(--gold-rich);
+      border-radius: 3px;
+    }
+
+    /* ==========================================
+       8. RESPONSIVE DESIGN
+       ========================================== */
+    @media (max-width: 768px) {
+      .pixel-desk-container {
+        height: 380px;
+      }
+
+      .pixel-owl {
+        width: 300px;
+        height: 334px;
+      }
+
+      .carried-letter {
+        width: 120px;
+        height: 75px;
+        bottom: -8px;
+      }
+
+      /* legacy decorative elements are hidden; sprite used instead */
+      .carried-letter-flap,
+      .carried-letter-seal {
+        display: none;
+      }
+
+      .click-prompt {
+        font-size: 0.7rem;
+        bottom: -38px;
+      }
+
+      .letter-modal {
+        padding: 22px;
+      }
+
+      .pixel-cake-svg {
+        width: 170px;
+        height: 155px;
+      }
+
+      .letter-title {
+        font-size: 1.4rem;
+      }
+
+      .letter-body {
+        font-size: 1.35rem;
+      }
+
+      .rune-edge {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sky Atmospheric Background -->
+  <div class="sky-gradient"></div>
+  <div class="moon" id="interactive-moon"></div>
+  <div class="aurora"></div>
+  <div class="lightning-flash" id="lightning"></div>
+
+  <!-- Runes Corners -->
+  <div class="rune-edge rune-tl">ᚺ ᚹ ᚦ ᚨ</div>
+  <div class="rune-edge rune-tr">ᛗ ᛚ ᛟ ᛞ</div>
+  <div class="rune-edge rune-bl">ᛋ ᚷ ᛒ ᚱ</div>
+  <div class="rune-edge rune-br">ᚠ ᚢ ᚦ ᛟ</div>
+
+  <!-- Castle Silhouette SVG -->
+  <svg class="castle-silhouette" viewBox="0 0 500 180" preserveAspectRatio="none" fill="#030712">
+    <path
+      d="M0,180 L0,150 L20,150 L20,110 L10,110 L10,90 L30,90 L30,110 L40,110 L40,150 L80,150 L80,80 L70,80 L75,50 L85,50 L90,80 L100,80 L100,150 L140,150 L140,70 L130,70 L135,30 L145,30 L150,70 L160,70 L160,150 L200,150 L220,100 L240,150 L300,150 L300,60 L290,60 L295,20 L305,20 L310,60 L320,60 L320,150 L370,150 L370,90 L390,90 L390,150 L440,150 L440,80 L430,80 L435,40 L445,40 L450,80 L460,80 L460,150 L500,150 L500,180 Z" />
+  </svg>
+
+  <!-- Interactive Canvases -->
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="trail-canvas"></canvas>
+
+  <!-- Interactive Floating Candles Container -->
+  <div class="candles-container" id="candles-container"></div>
+
+  <!-- Audio Toggle Button -->
+  <button class="audio-control" id="audio-btn">
+    <span class="audio-icon" id="audio-icon">🔇</span>
+    <span class="audio-text" id="audio-text">Enable Magic Sound</span>
+  </button>
+
+  <!-- Stage Platform -->
+  <div class="stage">
+
+    <!-- PIXEL ART STUDY DESK WITH LAMP — 1ST PERSON POV — FLUSH TO BOTTOM -->
+    <div class="pixel-desk-container">
+      <svg class="pixel-desk-svg" viewBox="0 0 200 55" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Desktop surface wood gradient — dark walnut -->
+          <linearGradient id="deskTop" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#5c3218"/>
+            <stop offset="40%" stop-color="#3d1f0a"/>
+            <stop offset="100%" stop-color="#251208"/>
+          </linearGradient>
+          <!-- Drawer face gradient — deep dark brown -->
+          <linearGradient id="drawerFace" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3a1a0a"/>
+            <stop offset="100%" stop-color="#1e0c04"/>
+          </linearGradient>
+        </defs>
+
+        <!-- ======== DARK KNEEHOLE VOID ======== -->
+        <rect x="48" y="32" width="118" height="23" fill="#080408"/>
+
+        <!-- ======== MAIN DESK DARK FRAME ======== -->
+        <rect x="0" y="22" width="200" height="33" fill="#120804"/>
+
+        <!-- ======== DESKTOP SURFACE ======== -->
+        <rect x="0" y="22" width="200" height="10" fill="url(#deskTop)"/>
+        <rect x="0" y="22" width="200" height="1" fill="#6b3c1c"/>
+        <rect x="0" y="31" width="200" height="1.5" fill="#180a04"/>
+        <line x1="0" y1="24" x2="200" y2="24" stroke="#4a2810" stroke-width="0.6" opacity="0.7"/>
+        <line x1="0" y1="26" x2="200" y2="26" stroke="#251208" stroke-width="0.5" opacity="0.5"/>
+        <line x1="0" y1="28" x2="200" y2="28" stroke="#4a2810" stroke-width="0.6" opacity="0.5"/>
+        <line x1="0" y1="30" x2="200" y2="30" stroke="#251208" stroke-width="0.5" opacity="0.4"/>
+
+        <!-- ======== LEFT DRAWER MODULE ======== -->
+        <rect x="0" y="32" width="48" height="23" fill="#1e0c04"/>
+        <rect x="1" y="33" width="46" height="22" fill="#2a1208"/>
+        <!-- Drawer 1 (Top - fully visible) -->
+        <rect x="3" y="34" width="42" height="20" fill="url(#drawerFace)"/>
+        <rect x="3" y="34" width="42" height="1" fill="#4a2010"/>
+        <rect x="3" y="53" width="42" height="1" fill="#120804"/>
+        <rect x="4" y="35" width="2" height="2" fill="#8a5030" opacity="0.7"/>
+        <rect x="43" y="35" width="2" height="2" fill="#8a5030" opacity="0.7"/>
+        <rect x="4" y="51" width="2" height="2" fill="#8a5030" opacity="0.7"/>
+        <rect x="43" y="51" width="2" height="2" fill="#8a5030" opacity="0.7"/>
+        <circle cx="24" cy="44" r="3.5" fill="#100604"/>
+        <circle cx="24" cy="44" r="2.2" fill="#1e0e06"/>
+        <circle cx="23" cy="43" r="1" fill="#2e1408" opacity="0.8"/>
+
+        <!-- ======== CENTER WIDE SHALLOW DRAWER ======== -->
+        <rect x="48" y="32" width="118" height="10" fill="#1e0c04"/>
+        <rect x="49" y="33" width="116" height="8" fill="url(#drawerFace)"/>
+        <rect x="49" y="33" width="116" height="1" fill="#4a2010"/>
+        <circle cx="107" cy="37" r="2.8" fill="#100604"/>
+        <circle cx="107" cy="37" r="1.8" fill="#1e0e06"/>
+
+        <!-- ======== LEFT EDGE HIGHLIGHT ======== -->
+        <rect x="0" y="22" width="2" height="33" fill="#4a2010"/>
+
+        <!-- ======== RIGHT OUTER LEG PANEL ======== -->
+        <rect x="166" y="32" width="34" height="23" fill="#2a1208"/>
+        <rect x="166" y="32" width="2" height="23" fill="#1e0c04"/>
+        <rect x="198" y="32" width="2" height="23" fill="#120804"/>
+        <rect x="167" y="33" width="1" height="21" fill="#4a2010" opacity="0.6"/>
+
+
+        <!-- ======== PIXEL ART BOOK STACK (right side of desk) ======== -->
+
+        <!-- Book shadow/base -->
+        <ellipse cx="158" cy="22.5" rx="24" ry="1.8" fill="rgba(0,0,0,0.35)"/>
+
+        <!-- Book 1 (Bottom — wide dark green tome) -->
+        <rect x="136" y="13" width="46" height="10" fill="#14532d"/>
+        <rect x="136" y="13" width="46" height="1" fill="#16a34a"/>
+        <rect x="136" y="22" width="46" height="1" fill="#0a2e18"/>
+        <!-- spine -->
+        <rect x="136" y="13" width="3" height="10" fill="#0a2e18"/>
+        <rect x="137" y="13" width="1" height="10" fill="#15803d"/>
+        <!-- gold title lines on cover -->
+        <rect x="142" y="15" width="28" height="1" fill="#fbbf24" opacity="0.8"/>
+        <rect x="142" y="17" width="20" height="1" fill="#fbbf24" opacity="0.6"/>
+        <!-- pages edge on right -->
+        <rect x="181" y="14" width="1" height="8" fill="#f5f0e8"/>
+
+        <!-- Book 2 (Middle — medium red book, slightly tilted/offset) -->
+        <rect x="140" y="5" width="38" height="9" fill="#7f1d1d"/>
+        <rect x="140" y="5" width="38" height="1" fill="#ef4444"/>
+        <rect x="140" y="13" width="38" height="1" fill="#450a0a"/>
+        <!-- spine -->
+        <rect x="140" y="5" width="3" height="9" fill="#450a0a"/>
+        <rect x="141" y="5" width="1" height="9" fill="#b91c1c"/>
+        <!-- gold title lines -->
+        <rect x="146" y="7" width="22" height="1" fill="#fde68a" opacity="0.8"/>
+        <rect x="146" y="9" width="16" height="1" fill="#fde68a" opacity="0.5"/>
+        <!-- pages edge -->
+        <rect x="177" y="6" width="1" height="7" fill="#f5f0e8"/>
+
+        <!-- Book 3 (Top — small blue book, leaning slightly) -->
+        <rect x="145" y="0" width="28" height="6" fill="#1e3a8a"/>
+        <rect x="145" y="0" width="28" height="1" fill="#3b82f6"/>
+        <rect x="145" y="5" width="28" height="1" fill="#0f1f52"/>
+        <!-- spine -->
+        <rect x="145" y="0" width="3" height="6" fill="#0f1f52"/>
+        <rect x="146" y="0" width="1" height="6" fill="#2563eb"/>
+        <!-- gold shimmer line -->
+        <rect x="150" y="2" width="16" height="1" fill="#fde68a" opacity="0.7"/>
+        <!-- pages edge -->
+        <rect x="172" y="1" width="1" height="4" fill="#f5f0e8"/>
+
+        <!-- Tiny bookmark ribbon sticking out of book 2 -->
+        <rect x="170" y="3" width="2" height="6" fill="#f97316"/>
+        <polygon points="170,9 172,9 171,11" fill="#ea580c"/>
+      </svg>
+
+    </div>
+
+    <!-- ENLARGED WHITE SNOWY OWL WITH BLACK SPOTS & DUAL FLAPPING WINGS -->
+    <div class="owl-container" id="owl">
+      <div class="pixel-owl" id="pixel-owl">
+
+        <div class="owl-body-flying">
+          <svg viewBox="0 0 28 32" xmlns="http://www.w3.org/2000/svg"
+            style="width:100%; height:100%; overflow: visible;">
+            <!-- Outer Outline / Shadow Base -->
+            <path fill="#1e293b" d="
+              M10,2 h8 v1 h2 v2 h2 v2 h1 v5 h-1 v3 h1 v2 h2 v3 h-1 v3 h-2 v1 h-2 v1 h1 v2 h-1 v2 h-7 v-1 h-3 v-1 h-2 v-2 h1 v-2 h-2 v-1 h-2 v-3 h-1 v-3 h2 v-2 h1 v-3 h-1 v-5 h1 v-2 h2 v-2 h2 v-1 Z
+            " />
+
+            <!-- Main White Body Feather Base -->
+            <rect x="10" y="3" width="8" height="1" fill="#ffffff" />
+            <rect x="8" y="4" width="12" height="2" fill="#f8fafc" />
+            <rect x="7" y="6" width="14" height="4" fill="#ffffff" />
+            <rect x="6" y="10" width="16" height="6" fill="#f1f5f9" />
+            <rect x="7" y="16" width="14" height="4" fill="#ffffff" />
+            <rect x="8" y="20" width="12" height="3" fill="#e2e8f0" />
+
+            <!-- Distinct Black Speckles & Spots (Snowy Owl Pattern) -->
+            <rect x="9" y="5" width="1" height="1" fill="#0f172a" />
+            <rect x="18" y="5" width="1" height="1" fill="#0f172a" />
+            <rect x="13" y="6" width="2" height="1" fill="#334155" />
+            <rect x="7" y="11" width="2" height="1" fill="#1e293b" />
+            <rect x="19" y="11" width="2" height="1" fill="#1e293b" />
+            <rect x="10" y="13" width="1" height="2" fill="#0f172a" />
+            <rect x="17" y="13" width="1" height="2" fill="#0f172a" />
+            <rect x="8" y="17" width="2" height="1" fill="#334155" />
+            <rect x="18" y="17" width="2" height="1" fill="#334155" />
+            <rect x="12" y="18" width="1" height="1" fill="#0f172a" />
+            <rect x="15" y="18" width="1" height="1" fill="#0f172a" />
+            <rect x="10" y="21" width="2" height="1" fill="#1e293b" />
+            <rect x="16" y="21" width="2" height="1" fill="#1e293b" />
+
+            <!-- Bright Glowing Yellow Eyes -->
+            <rect x="8" y="7" width="4" height="4" fill="#f59e0b" />
+            <rect x="16" y="7" width="4" height="4" fill="#f59e0b" />
+            <rect x="9" y="8" width="2" height="2" fill="#fbbf24" />
+            <rect x="17" y="8" width="2" height="2" fill="#fbbf24" />
+
+            <!-- Pupils -->
+            <rect class="pupil" x="9" y="8" width="1" height="2" fill="#000000" />
+            <rect class="pupil" x="17" y="8" width="1" height="2" fill="#000000" />
+
+            <!-- Dark Beak -->
+            <rect x="13" y="9" width="2" height="3" fill="#d97706" />
+
+            <!-- Left Wing Group -->
+            <g class="wing-left">
+              <path fill="#ffffff" d="M2,9 h6 v8 h-2 v3 h-2 v2 h-2 v-3 h1 v-3 h-1 v-7 Z" />
+              <rect x="3" y="11" width="2" height="2" fill="#334155" />
+              <rect x="2" y="15" width="2" height="1" fill="#0f172a" />
+              <path fill="#cbd5e1" d="M1,12 h1 v4 h1 v3 h-2 Z" />
+            </g>
+
+            <!-- Right Wing Group -->
+            <g class="wing-right">
+              <path fill="#ffffff" d="M20,9 h6 v7 h-1 v3 h1 v3 h-2 v-2 h-2 v-3 h-2 v-8 Z" />
+              <rect x="23" y="11" width="2" height="2" fill="#334155" />
+              <rect x="24" y="15" width="2" height="1" fill="#0f172a" />
+              <path fill="#cbd5e1" d="M26,12 h1 v7 h-2 v-3 h1 Z" />
+            </g>
+
+            <!-- Claws / Perch Base -->
+            <rect x="10" y="23" width="3" height="1" fill="#d97706" />
+            <rect x="15" y="23" width="3" height="1" fill="#d97706" />
+            <rect x="9" y="24" width="10" height="2" fill="#78350f" />
+          </svg>
+        </div>
+
+        <!-- The Letter Carried Directly by the Owl (pixel sprite) -->
+        <div class="carried-letter" id="carried-letter">
+          <svg class="envelope-pixel" viewBox="0 0 32 20" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <!-- Base parchment (limited palette, pixel blocks) -->
+            <rect x="2" y="4" width="28" height="12" fill="#e6d3ad" />
+
+            <!-- Thick medium-brown outline -->
+            <rect x="1" y="3" width="30" height="1" fill="#7a6346" />
+            <rect x="1" y="16" width="30" height="1" fill="#7a6346" />
+            <rect x="1" y="3" width="1" height="14" fill="#7a6346" />
+            <rect x="30" y="3" width="1" height="14" fill="#7a6346" />
+
+            <!-- Darker corner shading -->
+            <rect x="1" y="2" width="2" height="1" fill="#5a4b32" />
+            <rect x="29" y="2" width="2" height="1" fill="#5a4b32" />
+            <rect x="1" y="16" width="2" height="1" fill="#5a4b32" />
+            <rect x="29" y="16" width="2" height="1" fill="#5a4b32" />
+
+            <!-- Slight inner rim -->
+            <rect x="2" y="5" width="1" height="10" fill="#d9c39a" />
+            <rect x="28" y="5" width="1" height="10" fill="#d9c39a" />
+
+            <!-- Triangular flap (fold) -->
+            <polygon points="2,4 16,0 30,4 16,8" fill="#e0cba3" />
+
+            <!-- Dark brown crease lines meeting center (pixel blocks) -->
+            <rect x="9" y="6" width="1" height="1" fill="#704d2f" />
+            <rect x="10" y="5" width="1" height="1" fill="#704d2f" />
+            <rect x="11" y="5" width="1" height="1" fill="#704d2f" />
+            <rect x="21" y="6" width="1" height="1" fill="#704d2f" />
+            <rect x="20" y="5" width="1" height="1" fill="#704d2f" />
+            <rect x="19" y="5" width="1" height="1" fill="#704d2f" />
+
+            <!-- Soft stains / dithering -->
+            <rect x="6" y="8" width="1" height="1" fill="#c1a57d" />
+            <rect x="7" y="9" width="1" height="1" fill="#c1a57d" />
+            <rect x="24" y="9" width="1" height="1" fill="#c1a57d" />
+
+            <!-- Bottom fold cross (pixel blocks) -->
+            <rect x="6" y="13" width="1" height="1" fill="#704d2f" />
+            <rect x="7" y="12" width="1" height="1" fill="#704d2f" />
+            <rect x="25" y="13" width="1" height="1" fill="#704d2f" />
+            <rect x="24" y="12" width="1" height="1" fill="#704d2f" />
+
+            <!-- Ragged pixels along top edge for worn look -->
+            <rect x="4" y="3" width="1" height="1" fill="#6b5d42" />
+            <rect x="27" y="3" width="1" height="1" fill="#6b5d42" />
+
+            <!-- Deep crimson wax seal (no text) -->
+            <rect x="14" y="6" width="4" height="3" fill="#6f0b0b" />
+            <rect x="13" y="7" width="1" height="1" fill="#8f1a1a" />
+            <rect x="18" y="7" width="1" height="1" fill="#4f0000" />
+            <rect x="15" y="6" width="2" height="1" fill="#a61b1b" />
+
+            <!-- Wax drip -->
+            <rect x="16" y="9" width="1" height="2" fill="#6f0b0b" />
+            <rect x="15" y="10" width="1" height="1" fill="#6f0b0b" />
+
+          </svg>
+          <div class="click-prompt">✨ Click Letter to Open ✨</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Birthday Card Modal with Pixelated Birthday Cake -->
+  <div class="letter-modal" id="letter-modal">
+    <div class="letter-border"></div>
+    <div class="letter-header">
+      <div class="hogwarts-crest-icon">⚡</div>
+      <h1 class="letter-title">Hogwarts School</h1>
+      <div class="letter-subtitle">of Witchcraft and Wizardry</div>
+    </div>
+
+    <!-- Pixelated Cake SVG Display -->
+    <div class="cake-container">
+      <svg class="pixel-cake-svg" viewBox="0 0 54 50" xmlns="http://www.w3.org/2000/svg">
+        <!-- Cake Dark Outline -->
+        <path fill="#5c1d24"
+          d="M18,5 h18 v2 h5 v2 h4 v2 h3 v3 h2 v18 h-2 v4 h-3 v3 h-4 v2 h-5 v2 h-18 v-2 h-5 v-2 h-4 v-3 h-3 v-4 h-2 v-18 h2 v-3 h3 v-2 h4 v-2 h5 Z" />
+
+        <!-- Cake Outer Pink Sides -->
+        <rect x="7" y="14" width="40" height="20" fill="#e8798a" />
+        <rect x="9" y="34" width="36" height="5" fill="#cf5c6e" />
+        <rect x="12" y="39" width="30" height="3" fill="#ab4152" />
+
+        <!-- Side Texture Grid Lines -->
+        <path fill="#cf5c6e"
+          d="M8,18 h2 v14 h-2 Z M12,18 h2 v18 h-2 Z M16,18 h2 v20 h-2 Z M20,18 h2 v22 h-2 Z M32,18 h2 v22 h-2 Z M36,18 h2 v20 h-2 Z M40,18 h2 v18 h-2 Z M44,18 h2 v14 h-2 Z" />
+
+        <!-- Cake Top Pink Surface -->
+        <ellipse cx="27" cy="18" rx="20" ry="11" fill="#fba1b0" />
+        <ellipse cx="27" cy="17" rx="18" ry="9" fill="#ffb3c1" />
+
+        <!-- Cracks on Top Surface -->
+        <path fill="#bd4859" d="M27,7 v20 M14,14 l26,8 M12,21 l30,-10" stroke="#bd4859" stroke-width="1.2" />
+
+        <!-- Green Pixel Writing: HAPPEE BIRTHDAE HARRY -->
+        <!-- HAPPEE -->
+        <path fill="#0f6e38" d="
+          M13,10 h1 v3 h2 v-3 h1 v7 h-1 v-3 h-2 v3 h-1 Z
+          M19,10 h3 v1 h-2 v2 h2 v1 h-2 v3 h-1 Z
+          M24,10 h3 v3 h-2 v4 h-1 Z
+          M29,10 h3 v3 h-2 v4 h-1 Z
+          M34,10 h3 v1 h-2 v2 h2 v1 h-2 v2 h3 v1 h-3 Z
+          M38,10 h3 v1 h-2 v2 h2 v1 h-2 v2 h3 v1 h-3 Z
+        " />
+        <!-- BIRTHDAE -->
+        <path fill="#0f6e38" d="
+          M11,18 h3 v3 h-1 v1 h1 v3 h-3 Z
+          M16,18 h2 v7 h-2 Z
+          M20,18 h3 v2 h-1 v5 h-1 v-5 h-1 Z
+          M24,18 h1 v3 h2 v-3 h1 v7 h-1 v-3 h-2 v3 h-1 Z
+          M29,18 h3 v2 h1 v3 h-1 v2 h-3 Z
+          M35,18 h3 v7 h-1 v-3 h-1 v3 h-1 Z
+          M40,18 h3 v1 h-2 v2 h2 v1 h-2 v2 h3 v1 h-3 Z
+        " />
+        <!-- HARRY -->
+        <path fill="#0f6e38" d="
+          M15,27 h1 v2 h2 v-2 h1 v6 h-1 v-3 h-2 v3 h-1 Z
+          M21,27 h3 v6 h-1 v-2 h-1 v2 h-1 Z
+          M26,27 h3 v3 h-2 v3 h-1 Z
+          M31,27 h3 v3 h-2 v3 h-1 Z
+          M36,27 h1 v3 l2,-3 h1 l-2,3 l2,3 h-1 l-2,-3 v3 h-1 Z
+        " />
+      </svg>
+    </div>
+
+    <div class="letter-body">
+      <p><em>校长：Albus Dumbledore</em></p>
+
+      <p><strong>亲爱的 Zinc 先生：</strong></p>
+
+      <p>我们非常高兴地通知您，您已<strong>正式获准参加您的魔法生日庆典！</strong></p>
+
+      <p>在这个非凡的日子里，我们诚挚地邀请您开启充满奇迹、欢笑、难忘冒险与美好回忆的新一年。愿您的前路被漂浮蜡烛的光芒照亮，在忠诚朋友的陪伴下前行，并拥有足以媲美最勇敢巫师的勇气与信念。</p>
+
+      <p>随信附上我们最真挚的生日祝福，愿幸福常伴您左右，并提醒您：魔法存在于每一个微笑、每一个梦想，以及每一个与关心您的人共同度过的珍贵时刻。</p>
+
+      <p>您的生日盛宴正在礼堂（Great Hall）等候着您。猫头鹰翱翔于施了魔法的天花板下，蜡烛漂浮于空中，亲朋好友齐聚一堂，共同庆祝如此特别的您。</p>
+
+      <p>愿您的魔杖永远闪耀光芒，愿您的冒险永不停歇，愿您的心灵始终如 Hogwarts 一般充满神奇与希望。</p>
+
+      <p><strong>祝您生日快乐，Zinc！</strong> 🦉✨</p>
+
+      <p>衷心祝愿您在新的一岁里充满欢乐、身体健康、学业与事业顺利，并拥有数不尽的奇妙时光。</p>
+
+      <p>此致<br>最诚挚的祝福，</p>
+
+      <p><strong>Professor Minerva McGonagall</strong><br>副校长<br>Hogwarts School of Witchcraft and Wizardry</p>
+    </div>
+    <div class="letter-footer">
+      <div class="mischief-managed">Mischief Managed. ✨</div>
+      <button class="close-btn" id="close-letter-btn">Close Scroll</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+     9. JAVASCRIPT: ENGINE & INTERACTION LOGIC
+     ========================================== -->
+  <script>
+    /* Audio Synthesizer Engine */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playSparkle() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1200, now);
+        osc.frequency.exponentialRampToValueAtTime(800, now + 0.18);
+
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      playOwlHoot() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        [0, 0.22].forEach((delay, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320 - (idx * 20), now + delay);
+          osc.frequency.exponentialRampToValueAtTime(270 - (idx * 20), now + delay + 0.22);
+
+          gain.gain.setValueAtTime(0, now + delay);
+          gain.gain.linearRampToValueAtTime(0.25, now + delay + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.24);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.25);
+        });
+      }
+
+      playSealBreak() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.2);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+
+        this.playSparkle();
+      }
+
+      playChime() {
+        if (this.muted || !this.ctx) return;
+        const calls = [320, 260, 220];
+        calls.forEach((freq, index) => {
+          setTimeout(() => {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.95, now + 0.35);
+
+            gain.gain.setValueAtTime(0.0, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.5);
+          }, index * 180);
+        });
+      }
+    }
+
+    const audioEngine = new SoundEngine();
+
+    const audioBtn = document.getElementById('audio-btn');
+    const audioIcon = document.getElementById('audio-icon');
+    const audioText = document.getElementById('audio-text');
+
+    audioBtn.addEventListener('click', () => {
+      audioEngine.init();
+      audioEngine.muted = !audioEngine.muted;
+
+      if (audioEngine.muted) {
+        audioIcon.textContent = '🔇';
+        audioText.textContent = 'Enable Magic Sound';
+      } else {
+        audioIcon.textContent = '🔊';
+        audioText.textContent = 'Sound On';
+        audioEngine.playChime();
+      }
+    });
+
+    /* Interactive Candles */
+    function createFloatingCandles() {
+      const container = document.getElementById('candles-container');
+      const candleCount = window.innerWidth < 768 ? 14 : 26;
+
+      // store candles for interaction
+      window._candles = window._candles || [];
+
+      for (let i = 0; i < candleCount; i++) {
+        const candle = document.createElement('div');
+        candle.className = 'candle';
+
+        // inner wrapper for mouse/repel transforms
+        const inner = document.createElement('div');
+        inner.className = 'candle-inner';
+
+        const flame = document.createElement('div');
+        flame.className = 'candle-flame';
+        inner.appendChild(flame);
+        candle.appendChild(inner);
+
+        const left = Math.random() * 92 + 3;
+        const top = Math.random() * 50 + 5;
+        const scale = 0.6 + Math.random() * 0.8; // slightly bigger range
+        const duration = 4 + Math.random() * 5;
+        const delay = Math.random() * 5;
+
+        candle.style.left = `${left}%`;
+        candle.style.top = `${top}%`;
+        // set per-candle scale via CSS variable so animation can preserve it
+        candle.style.setProperty('--s', scale);
+        candle.style.animationDuration = `${duration}s`;
+        candle.style.animationDelay = `-${delay}s`;
+        candle.style.zIndex = Math.floor(scale * 100);
+
+        // store references for interaction loop
+        candle._inner = inner;
+        candle._mouseOffset = { x: 0, y: 0 };
+        candle._repelOffset = { x: 0, y: 0 };
+
+        candle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          audioEngine.playSparkle();
+          spawnBurst(e.clientX, e.clientY, 20);
+        });
+
+        container.appendChild(candle);
+        window._candles.push(candle);
+      }
+
+      // initialize global mouse tracking and update loop once
+      if (!window._candlesMouseInit) {
+        window._candlesMouseInit = true;
+        window._mouseX = window.innerWidth / 2;
+        window._mouseY = window.innerHeight / 2;
+
+        window.addEventListener('mousemove', (e) => {
+          window._mouseX = e.clientX;
+          window._mouseY = e.clientY;
+        });
+
+        function updateCandles() {
+          const cs = window._candles || [];
+          for (let c of cs) {
+            if (!c._inner) continue;
+            const rect = c.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            // subtle mouse attraction: small offsets scaled down
+            const dx = (window._mouseX - cx) / 80;
+            const dy = (window._mouseY - cy) / 120;
+            const mx = Math.max(-6, Math.min(6, dx));
+            const my = Math.max(-4, Math.min(4, dy));
+
+            // combine mouse and repel offsets
+            const rx = c._repelOffset ? c._repelOffset.x : 0;
+            const ry = c._repelOffset ? c._repelOffset.y : 0;
+
+            c._inner.style.transform = `translate(${mx + rx}px, ${my + ry}px)`;
+          }
+          requestAnimationFrame(updateCandles);
+        }
+
+        requestAnimationFrame(updateCandles);
+
+        // periodic small sparkles from random candles
+        setInterval(() => {
+          const cs2 = window._candles || [];
+          if (cs2.length === 0) return;
+          const c = cs2[Math.floor(Math.random() * cs2.length)];
+          const rect = c.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + 6; // near flame
+          spawnBurst(x, y, 6);
+        }, 2500);
+      }
+
+      // repel function to push candles away when owl is near
+      function repelFromOwl() {
+        const owlEl = document.getElementById('owl');
+        if (!owlEl) return;
+        const or = owlEl.getBoundingClientRect();
+        const ox = or.left + or.width / 2;
+        const oy = or.top + or.height / 2;
+        const cs = window._candles || [];
+        for (let c of cs) {
+          const r = c.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dx = cx - ox;
+          const dy = cy - oy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 220) {
+            const strength = (220 - dist) / 220; // 0..1
+            const nx = (dx / (dist || 1)) * (8 + 12 * strength);
+            const ny = (dy / (dist || 1)) * (4 + 8 * strength);
+            c._repelOffset = { x: nx, y: ny };
+            // clear after short time
+            setTimeout(() => { c._repelOffset = { x: 0, y: 0 }; }, 700 + Math.random() * 500);
+          }
+        }
+      }
+
+      // check periodically after candles created
+      setInterval(repelFromOwl, 900);
+    }
+
+    /* Canvas Particles & Interactive Magic Trails */
+    const particleCanvas = document.getElementById('particle-canvas');
+    const particleCtx = particleCanvas.getContext('2d');
+    const trailCanvas = document.getElementById('trail-canvas');
+    const trailCtx = trailCanvas.getContext('2d');
+
+    let width, height;
+    let particles = [];
+    let magicTrails = [];
+    let shootingStars = [];
+
+    function resizeCanvases() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      particleCanvas.width = width;
+      particleCanvas.height = height;
+      trailCanvas.width = width;
+      trailCanvas.height = height;
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2.5 + 0.5;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = -(Math.random() * 0.5 + 0.2);
+        this.alpha = Math.random() * 0.8 + 0.2;
+        this.fade = Math.random() * 0.008 + 0.003;
+        this.color = Math.random() > 0.4 ? '#fef08a' : '#f59e0b';
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.fade;
+
+        if (this.alpha <= 0 || this.y < 0) {
+          this.reset();
+          this.y = height + 10;
+        }
+      }
+
+      draw(ctx) {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 85; i++) {
+      particles.push(new Particle());
+    }
+
+    function spawnBurst(x, y, count = 25) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 1.5;
+        magicTrails.push({
+          x: x,
+          y: y,
+          size: Math.random() * 3.5 + 1,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: i % 2 === 0 ? '#fef08a' : '#f97316'
+        });
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 2; i++) {
+        magicTrails.push({
+          x: e.clientX + (Math.random() - 0.5) * 8,
+          y: e.clientY + (Math.random() - 0.5) * 8,
+          size: Math.random() * 2.5 + 1,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: (Math.random() - 0.5) * 1.2,
+          alpha: 1,
+          color: `hsl(${40 + Math.random() * 20}, 100%, ${60 + Math.random() * 30}%)`
+        });
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      audioEngine.playSparkle();
+      spawnBurst(e.clientX, e.clientY, 25);
+    });
+
+    function spawnShootingStar() {
+      if (Math.random() < 0.3) {
+        shootingStars.push({
+          x: Math.random() * width * 0.8,
+          y: Math.random() * height * 0.3,
+          length: Math.random() * 80 + 40,
+          speed: Math.random() * 8 + 6,
+          alpha: 1,
+          angle: Math.PI / 4
+        });
+      }
+      setTimeout(spawnShootingStar, Math.random() * 4000 + 2000);
+    }
+    spawnShootingStar();
+
+    function animateParticles() {
+      particleCtx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw(particleCtx);
+      });
+
+      trailCtx.clearRect(0, 0, width, height);
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += Math.cos(s.angle) * s.speed;
+        s.y += Math.sin(s.angle) * s.speed;
+        s.alpha -= 0.015;
+
+        if (s.alpha <= 0) {
+          shootingStars.splice(i, 1);
+        } else {
+          trailCtx.save();
+          trailCtx.globalAlpha = s.alpha;
+          trailCtx.strokeStyle = '#fef3c7';
+          trailCtx.lineWidth = 2;
+          trailCtx.shadowBlur = 10;
+          trailCtx.shadowColor = '#fde68a';
+          trailCtx.beginPath();
+          trailCtx.moveTo(s.x, s.y);
+          trailCtx.lineTo(s.x - Math.cos(s.angle) * s.length, s.y - Math.sin(s.angle) * s.length);
+          trailCtx.stroke();
+          trailCtx.restore();
+        }
+      }
+
+      for (let i = magicTrails.length - 1; i >= 0; i--) {
+        const t = magicTrails[i];
+        t.x += t.vx;
+        t.y += t.vy;
+        t.alpha -= 0.025;
+
+        if (t.alpha <= 0) {
+          magicTrails.splice(i, 1);
+        } else {
+          trailCtx.save();
+          trailCtx.globalAlpha = t.alpha;
+          trailCtx.fillStyle = t.color;
+          trailCtx.shadowBlur = 10;
+          trailCtx.shadowColor = t.color;
+          trailCtx.beginPath();
+          trailCtx.arc(t.x, t.y, t.size, 0, Math.PI * 2);
+          trailCtx.fill();
+          trailCtx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    function triggerLightning() {
+      const lightning = document.getElementById('lightning');
+      const delay = Math.random() * 15000 + 10000;
+      setTimeout(() => {
+        lightning.style.opacity = '1';
+        setTimeout(() => { lightning.style.opacity = '0'; }, 50);
+        setTimeout(() => { lightning.style.opacity = '0.5'; }, 100);
+        setTimeout(() => { lightning.style.opacity = '0'; }, 200);
+        triggerLightning();
+      }, delay);
+    }
+
+    /* Owl Animation & Flight Engine */
+    const owl = document.getElementById('owl');
+    const carriedLetter = document.getElementById('carried-letter');
+    const letterModal = document.getElementById('letter-modal');
+    const closeLetterBtn = document.getElementById('close-letter-btn');
+
+    function animateOwlToCenter() {
+      const startX = -280;
+      const startY = height * 0.15;
+
+      const owlWidth = window.innerWidth < 768 ? 300 : 440;
+      const owlHeight = window.innerWidth < 768 ? 334 : 490;
+      const targetX = (width / 2) - (owlWidth / 2);
+
+      const clawOffsetFromOwlTop = window.innerWidth < 768 ? 268 : 395;
+      const desktopSurfaceFromBottom = window.innerWidth < 768 ? 295 : 410;
+      const targetY = height - desktopSurfaceFromBottom - clawOffsetFromOwlTop;
+
+      let startTime = null;
+      const flightDuration = 4200;
+
+      function flightFrame(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / flightDuration, 1);
+
+        const easeProgress = cubicBezier(0.25, 0.1, 0.25, 1, progress);
+
+        const currentX = startX + (targetX - startX) * easeProgress + Math.sin(progress * Math.PI * 2) * 90;
+        const currentY = startY + (targetY - startY) * easeProgress - Math.sin(progress * Math.PI) * 130;
+        const scale = 0.45 + easeProgress * 0.55;
+
+        owl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) scale(${scale})`;
+
+        if (Math.random() < 0.35) {
+          magicTrails.push({
+            x: currentX + (owlWidth / 2) * scale,
+            y: currentY + owlHeight * scale,
+            size: Math.random() * 3 + 1,
+            vx: (Math.random() - 0.5) * 1,
+            vy: Math.random() * 1 + 0.5,
+            alpha: 1,
+            color: '#fef3c7'
+          });
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(flightFrame);
+        } else {
+            owl.classList.add('owl-landed');
+            audioEngine.playOwlHoot();
+            // start idle lifelike behaviour after landing
+            startOwlIdle();
+        }
+      }
+
+      requestAnimationFrame(flightFrame);
+    }
+
+    // Start subtle idle animations for the owl: head turns, eye movement, and blinks
+    function startOwlIdle() {
+      if (!owl) return;
+      if (owl.classList.contains('idle')) return; // already started
+      owl.classList.add('idle');
+
+      // Schedule natural random blinks
+      function scheduleBlink() {
+        const delay = 4000 + Math.random() * 6000; // 4-10s between blinks (slower)
+        setTimeout(() => {
+          owl.classList.add('blink');
+          setTimeout(() => owl.classList.remove('blink'), 120);
+          scheduleBlink();
+        }, delay);
+      }
+
+      scheduleBlink();
+    }
+
+    function cubicBezier(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t;
+    }
+
+    /* Open Scroll / Card Modal */
+    carriedLetter.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioEngine.playSealBreak();
+      owl.classList.add('looking-down');
+
+      setTimeout(() => {
+        letterModal.classList.add('active');
+        audioEngine.playChime();
+        spawnBurst(width / 2, height / 2, 60);
+      }, 400);
+    });
+
+    /* Close Scroll / Card Modal */
+    closeLetterBtn.addEventListener('click', () => {
+      letterModal.classList.remove('active');
+      owl.classList.remove('looking-down');
+      audioEngine.playSparkle();
+    });
+
+    /* Initialization */
+    window.addEventListener('load', () => {
+      createFloatingCandles();
+      animateParticles();
+      triggerLightning();
+
+      setTimeout(() => {
+        animateOwlToCenter();
+      }, 400);
+    });
+  </script>
+</body>
+
+</html>
